@@ -55,6 +55,18 @@ app.get("/keiyo2/:number", (req, res) => {
   res.render('keiyo2_detail', {data: detail} );
 });
 
+app.get("/keiyo2_add", (req, res) => {
+  let id = Number( req.query.id );
+  let code = req.query.code;
+  let name = req.query.name;
+  let change = req.query.change;
+  let passengers = Number( req.query.passengers );
+  let distance = Number( req.query.distance );
+  let newdata = { id: id, code: code, name: name, change: change, passengers: passengers, distance: distance };
+  station2.push( newdata );
+  res.redirect('/public/keiyo2_add.html');
+});
+
 let game = [
   {id:1, title:"スプラトゥーン", platform:"任天堂swich", genre:"シューティング"},
   {id:2, title:"COD mw4", platform:"任天堂swich", genre:"fps"},
