@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title><%= data.title %></title>
+  <link rel="stylesheet" href="/public/style.css">
+  <style>
+    .noimage {
+      width: 240px;
+      height: 135px;
+      border: 2px dashed #999;
+      color: #999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h2><%= data.title %>の詳細</h2>
+  <% if( image !== '' ) { %>
+    <img src="/public/images/<%= image %>" alt="<%= data.title %>の画像" width="240">
+  <% } else { %>
+    <div class="noimage">NO IMAGE</div>
+  <% } %>
+  <table>
+    <tr><th>項目</th><th>データ</th></tr>
+    <tr><td>ID</td><td><%= data.id %></td></tr>
+    <tr><td>アニメの名前</td><td><%= data.title %></td></tr>
+    <tr><td>制作会社</td><td><%= data.studio %></td></tr>
+    <tr><td>ジャンル</td><td><%= data.genre %></td></tr>
+    <tr><td>放送時期</td><td><%= data.year %>年<%= data.season %></td></tr>
+    <tr><td>見られるサブスク</td><td><%= data.services %></td></tr>
+  </table>
+  <p>
+    <a href="/anime/edit/<%= id %>">編集</a>
+    <a href="/anime/delete/<%= id %>">削除</a>
+    <a href="/anime">一覧に戻る</a>
+  </p>
+</body>
+</html>

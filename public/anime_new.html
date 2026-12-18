@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>アニメの追加</title>
+    <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+    <h2>アニメを追加する</h2>
+    <form action="/anime" method="POST">
+        <p>
+            <label for="title">アニメの名前</label>
+            <input type="text" name="title" id="title" required>
+        </p>
+        <p>
+            <label for="studio">制作会社</label>
+            <input type="text" name="studio" id="studio">
+        </p>
+        <p>
+            <label for="genre">ジャンル</label>
+            <input type="text" name="genre" id="genre">
+        </p>
+        <p>
+            <label for="year">放送年</label>
+            <input type="number" name="year" id="year" value="2026" required>
+        </p>
+        <p>放送の期:
+            <input type="radio" name="season" id="season_spring" value="春" required>
+            <label for="season_spring">春</label>
+            <input type="radio" name="season" id="season_summer" value="夏">
+            <label for="season_summer">夏</label>
+            <input type="radio" name="season" id="season_autumn" value="秋">
+            <label for="season_autumn">秋</label>
+            <input type="radio" name="season" id="season_winter" value="冬">
+            <label for="season_winter">冬</label>
+        </p>
+        <p>
+            <label for="services">見られるサブスク(複数ならカンマ区切り)</label>
+            <input type="text" name="services" id="services">
+        </p>
+        <input type="submit" value="登録">
+    </form>
+    <p><a href="/anime">一覧に戻る</a></p>
+</body>
+</html>
