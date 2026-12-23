@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>ゲームの追加</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <h2>ゲームの追加</h2>
+  <form action="/game" method="POST">
+    <p>
+      <label for="title">ゲームの名前</label>
+      <input id="title" name="title"
+        type="text" required>
+    </p>
+    <p>
+      <label for="platform">機種</label>
+      <input id="platform" name="platform"
+        type="text">
+    </p>
+    <p>
+      <label for="genre">ジャンル</label>
+      <input id="genre" name="genre"
+        type="text">
+    </p>
+    <p>
+      <label for="hours">遊んだ時間</label>
+      <input id="hours" name="hours"
+        type="number" min="0"
+        step="any" required>
+    </p>
+    <p><input type="submit" value="登録"></p>
+  </form>
+  <p><a href="/game">一覧に戻る</a></p>
+</body>
+</html>

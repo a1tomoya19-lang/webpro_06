@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title><%= data.title %>の詳細</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <h2><%= data.title %>の詳細</h2>
+  <table class="detail">
+    <tr>
+      <th>項目</th>
+      <th>データ</th>
+    </tr>
+    <tr>
+      <td>ID</td>
+      <td><%= data.id %></td>
+    </tr>
+    <tr>
+      <td>ゲームの名前</td>
+      <td><%= data.title %></td>
+    </tr>
+    <tr>
+      <td>機種</td>
+      <td><%= data.platform %></td>
+    </tr>
+    <tr>
+      <td>ジャンル</td>
+      <td><%= data.genre %></td>
+    </tr>
+    <tr>
+      <td>遊んだ時間</td>
+      <td><%= data.hours %>時間</td>
+    </tr>
+  </table>
+  <p>
+    <a href="/game/edit/<%= data.id %>">編集</a>
+    <a href="/game/delete/<%= data.id %>">削除</a>
+    <a href="/game">一覧に戻る</a>
+  </p>
+</body>
+</html>

@@ -140,5 +140,86 @@ app.post("/anime/update/:id", (req, res) => {
   res.redirect('/anime');
 });
 
+// ========== ゲーム ==========
+let game = [
+  { id: 1, title: "サンプルゲーム1", platform: "サンプル機種A",
+    genre: "アクション", hours: 120 },
+  { id: 2, title: "サンプルゲーム2", platform: "サンプル機種A",
+    genre: "シューティング", hours: 35.5 },
+  { id: 3, title: "サンプルゲーム3", platform: "サンプル機種B",
+    genre: "ロールプレイング", hours: 80 }
+];
+
+function findGameIndex( id ) {
+  return findIndexById( game, id );
+}
+
+function isValidGame( title, hours ) {
+  return title !== ''
+    && Number.isFinite( hours ) && hours >= 0 && hours <= 100000;
+}
+
+function readGame( body ) {
+  return {
+    title: (body.title || '').trim(),
+    platform: body.platform || '',
+    genre: body.genre || '',
+    hours: Number( body.hours )
+  };
+}
+
+const gameNotFound = 'そのゲームは見つかりません';
+const gameBadInput =
+  'ゲームの名前と、遊んだ時間(0以上の数)を正しく入力してください';
+
+app.get("/game", (req, res) => {
+  res.render('game', { data: game });
+});
+
+app.get("/game/create", (req, res) => {
+  res.redirect('/public/game_new.html');
+});
+
+app.post("/game", (req, res) => {
+  const input = readGame( req.body );
+  if( !isValidGame( input.title, input.hours ) ) {
+    return res.status(400).send( gameBadInput );
+  }
+  input.id = nextId( game );
+  game.push( input );
+  res.redirect('/game');
+});
+
+app.get("/game/:id", (req, res) => {
+  const i = findGameIndex( Number( req.params.id ) );
+  if( i === -1 ) return res.status(404).send( gameNotFound );
+  res.render('game_detail', { data: game[i] });
+});
+
+app.get("/game/delete/:id", (req, res) => {
+  const i = findGameIndex( Number( req.params.id ) );
+  if( i === -1 ) return res.status(404).send( gameNotFound );
+  game.splice( i, 1 );
+  res.redirect('/game');
+});
+
+app.get("/game/edit/:id", (req, res) => {
+  const i = findGameIndex( Number( req.params.id ) );
+  if( i === -1 ) return res.status(404).send( gameNotFound );
+  res.render('game_edit', { data: game[i] });
+});
+
+app.post("/game/update/:id", (req, res) => {
+  const i = findGameIndex( Number( req.params.id ) );
+  if( i === -1 ) return res.status(404).send( gameNotFound );
+  const input = readGame( req.body );
+  if( !isValidGame( input.title, input.hours ) ) {
+    return res.status(400).send( gameBadInput );
+  }
+  input.id = game[i].id;
+  game[i] = input;
+  res.redirect('/game');
+});
+
 app.listen(8080, () =>
   console.log("Example app listening on port 8080!"));

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>ゲームの編集</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <h2>ゲームの編集</h2>
+  <form action="/game/update/<%= data.id %>" method="POST">
+    <p>
+      <label for="title">ゲームの名前</label>
+      <input id="title" name="title"
+        type="text" required
+        value="<%= data.title %>">
+    </p>
+    <p>
+      <label for="platform">機種</label>
+      <input id="platform" name="platform"
+        type="text"
+        value="<%= data.platform %>">
+    </p>
+    <p>
+      <label for="genre">ジャンル</label>
+      <input id="genre" name="genre"
+        type="text"
+        value="<%= data.genre %>">
+    </p>
+    <p>
+      <label for="hours">遊んだ時間</label>
+      <input id="hours" name="hours"
+        type="number" min="0"
+        step="any" required
+        value="<%= data.hours %>">
+    </p>
+    <p><input type="submit" value="更新"></p>
+  </form>
+  <p><a href="/game">一覧に戻る</a></p>
+</body>
+</html>
