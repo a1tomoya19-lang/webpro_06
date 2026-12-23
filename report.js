@@ -221,5 +221,100 @@ app.post("/game/update/:id", (req, res) => {
   res.redirect('/game');
 });
 
+// ========== 映画 ==========
+let movie = [
+  { id: 1, title: "サンプル映画1", director: "サンプル監督A",
+    year: 2010, minutes: 125, genre: "SF" },
+  { id: 2, title: "サンプル映画2", director: "サンプル監督B",
+    year: 1999, minutes: 98, genre: "ドラマ" },
+  { id: 3, title: "サンプル映画3", director: "サンプル監督A",
+    year: 2018, minutes: 142, genre: "アニメ" }
+];
+
+// 公開年の古い順 → 同じ年は id の順
+function sortMovie() {
+  movie.sort( (a, b) => {
+    if( a.year !== b.year ) return a.year - b.year;
+    return a.id - b.id;
+  });
+}
+sortMovie();
+
+function findMovieIndex( id ) {
+  return findIndexById( movie, id );
+}
+
+function isValidMovie( title, year, minutes ) {
+  return title !== ''
+    && Number.isInteger( year ) && year >= 1880 && year <= 2100
+    && Number.isInteger( minutes )
+    && minutes >= 1 && minutes <= 1000;
+}
+
+function readMovie( body ) {
+  return {
+    title: (body.title || '').trim(),
+    director: body.director || '',
+    year: Number( body.year ),
+    minutes: Number( body.minutes ),
+    genre: body.genre || ''
+  };
+}
+
+const movieNotFound = 'その映画は見つかりません';
+const movieBadInput =
+  '映画のタイトル、公開年、上映時間(分)を正しく入力してください';
+
+app.get("/movie", (req, res) => {
+  res.render('movie', { data: movie });
+});
+
+app.get("/movie/create", (req, res) => {
+  res.redirect('/public/movie_new.html');
+});
+
+app.post("/movie", (req, res) => {
+  const input = readMovie( req.body );
+  if( !isValidMovie( input.title, input.year, input.minutes ) ) {
+    return res.status(400).send( movieBadInput );
+  }
+  input.id = nextId( movie );
+  movie.push( input );
+  sortMovie();
+  res.redirect('/movie');
+});
+
+app.get("/movie/:id", (req, res) => {
+  const i = findMovieIndex( Number( req.params.id ) );
+  if( i === -1 ) return res.status(404).send( movieNotFound );
+  res.render('movie_detail', { data: movie[i] });
+});
+
+app.get("/movie/delete/:id", (req, res) => {
+  const i = findMovieIndex( Number( req.params.id ) );
+  if( i === -1 ) return res.status(404).send( movieNotFound );
+  movie.splice( i, 1 );
+  res.redirect('/movie');
+});
+
+app.get("/movie/edit/:id", (req, res) => {
+  const i = findMovieIndex( Number( req.params.id ) );
+  if( i === -1 ) return res.status(404).send( movieNotFound );
+  res.render('movie_edit', { data: movie[i] });
+});
+
+app.post("/movie/update/:id", (req, res) => {
+  const i = findMovieIndex( Number( req.params.id ) );
+  if( i === -1 ) return res.status(404).send( movieNotFound );
+  const input = readMovie( req.body );
+  if( !isValidMovie( input.title, input.year, input.minutes ) ) {
+    return res.status(400).send( movieBadInput );
+  }
+  input.id = movie[i].id;
+  movie[i] = input;
+  sortMovie();
+  res.redirect('/movie');
+});
+
 app.listen(8080, () =>
   console.log("Example app listening on port 8080!"));

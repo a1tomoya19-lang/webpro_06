@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title><%= data.title %>の詳細</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <h2><%= data.title %>の詳細</h2>
+  <table class="detail">
+    <tr>
+      <th>項目</th>
+      <th>データ</th>
+    </tr>
+    <tr>
+      <td>ID</td>
+      <td><%= data.id %></td>
+    </tr>
+    <tr>
+      <td>タイトル</td>
+      <td><%= data.title %></td>
+    </tr>
+    <tr>
+      <td>監督</td>
+      <td><%= data.director %></td>
+    </tr>
+    <tr>
+      <td>公開年</td>
+      <td><%= data.year %>年</td>
+    </tr>
+    <tr>
+      <td>上映時間</td>
+      <td><%= data.minutes %>分</td>
+    </tr>
+    <tr>
+      <td>ジャンル</td>
+      <td><%= data.genre %></td>
+    </tr>
+  </table>
+  <p>
+    <a href="/movie/edit/<%= data.id %>">編集</a>
+    <a href="/movie/delete/<%= data.id %>">削除</a>
+    <a href="/movie">一覧に戻る</a>
+  </p>
+</body>
+</html>
