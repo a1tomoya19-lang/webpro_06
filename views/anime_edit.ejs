@@ -1,41 +1,52 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <title><%= data.title %>の編集</title>
+  <meta charset="utf-8">
+  <title>アニメの編集</title>
   <link rel="stylesheet" href="/public/style.css">
 </head>
 <body>
-  <h2><%= data.title %>の編集</h2>
-  <form action="/anime/update/<%= id %>" method="POST">
-    <p>ID:<%= data.id %></p>
+  <h2>アニメの編集</h2>
+  <form action="/anime/update/<%= data.id %>" method="POST">
     <p>
       <label for="title">アニメの名前</label>
-      <input type="text" name="title" id="title" value="<%= data.title %>" required>
+      <input id="title" name="title"
+        type="text" required
+        value="<%= data.title %>">
     </p>
     <p>
       <label for="studio">制作会社</label>
-      <input type="text" name="studio" id="studio" value="<%= data.studio %>">
+      <input id="studio" name="studio"
+        type="text"
+        value="<%= data.studio %>">
     </p>
     <p>
       <label for="genre">ジャンル</label>
-      <input type="text" name="genre" id="genre" value="<%= data.genre %>">
+      <input id="genre" name="genre"
+        type="text"
+        value="<%= data.genre %>">
     </p>
     <p>
       <label for="year">放送年</label>
-      <input type="number" name="year" id="year" value="<%= data.year %>" required>
+      <input id="year" name="year"
+        type="number" required
+        value="<%= data.year %>">
     </p>
-    <p>放送の期:
-      <% for( let s of ['春', '夏', '秋', '冬'] ) { %>
-        <input type="radio" name="season" id="season_<%= s %>" value="<%= s %>" <%= data.season == s ? 'checked' : '' %>>
-        <label for="season_<%= s %>"><%= s %></label>
-      <% } %>
+    <p>放送の期
+<% for( let s of ['春','夏','秋','冬'] ) { %>
+      <input type="radio" name="season"
+        id="season_<%= s %>" value="<%= s %>"
+        <% if( data.season == s ) { %>checked<% } %>>
+      <label for="season_<%= s %>"><%= s %></label>
+<% } %>
     </p>
     <p>
       <label for="services">見られるサブスク</label>
-      <input type="text" name="services" id="services" value="<%= data.services %>">
+      <input id="services" name="services"
+        type="text"
+        value="<%= data.services %>">
     </p>
-    <input type="submit" value="更新">
+    <p><input type="submit" value="更新"></p>
   </form>
   <p><a href="/anime">一覧に戻る</a></p>
 </body>

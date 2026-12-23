@@ -1,5 +1,4 @@
 "use strict";
-
 const express = require("express");
 const app = express();
 
@@ -7,112 +6,139 @@ app.set('view engine', 'ejs');
 app.use("/public", express.static(__dirname + "/public"));
 app.use(express.urlencoded({ extended: true }));
 
-// ===== アニメ管理システム =====
+// 登録済みの id の最大値 + 1 を返す（3システム共通）
+function nextId( list ) {
+  let max = 0;
+  for( let item of list ) {
+    if( item.id > max ) max = item.id;
+  }
+  return max + 1;
+}
+
+// id が一致する要素の位置を返す。なければ -1
+function findIndexById( list, id ) {
+  for( let i = 0; i < list.length; i++ ) {
+    if( list[i].id === id ) return i;
+  }
+  return -1;
+}
+
+// ========== アニメ ==========
 let anime = [
-  { id:1, title:"サンプルアニメ1", studio:"サンプル制作会社", genre:"ファンタジー", year:2026, season:"秋", services:"サンプル配信A，サンプル配信B" },
-  { id:2, title:"サンプルアニメ2", studio:"サンプル制作会社", genre:"日常", year:2026, season:"夏", services:"サンプル配信A" },
-  { id:3, title:"サンプルアニメ3", studio:"サンプル制作会社", genre:"SF", year:2026, season:"春", services:"" },
+  { id: 1, title: "サンプルアニメ1", studio: "サンプル制作会社",
+    genre: "ファンタジー", year: 2026, season: "秋",
+    services: "サンプル配信A，サンプル配信B" },
+  { id: 2, title: "サンプルアニメ2", studio: "サンプル制作会社",
+    genre: "日常", year: 2026, season: "夏",
+    services: "サンプル配信A" },
+  { id: 3, title: "サンプルアニメ3", studio: "サンプル制作会社",
+    genre: "SF", year: 2026, season: "春",
+    services: "" },
+  { id: 4, title: "サンプルアニメ4", studio: "サンプル制作会社",
+    genre: "コメディ", year: 2025, season: "冬",
+    services: "サンプル配信B" }
 ];
 
-// アニメの名前と、画像ファイル(public/images の中)の対応表
-// 対応表にない名前のアニメは、画像が「NO IMAGE」になる
 const animeImages = {
   "サンプルアニメ1": "sample1.svg",
-  "サンプルアニメ2": "sample2.svg",
+  "サンプルアニメ2": "sample2.svg"
 };
 
-// 一覧
+const seasonOrder = { "春": 0, "夏": 1, "秋": 2, "冬": 3 };
+
+function findAnimeIndex( id ) {
+  return findIndexById( anime, id );
+}
+
+// 放送年 → 春夏秋冬 → id の順（小さい順）
+function sortAnime() {
+  anime.sort( (a, b) => {
+    if( a.year !== b.year ) return a.year - b.year;
+    if( a.season !== b.season ) {
+      return seasonOrder[ a.season ] - seasonOrder[ b.season ];
+    }
+    return a.id - b.id;
+  });
+}
+sortAnime();
+
+function isValidAnime( title, year, season ) {
+  return title !== ''
+    && Number.isInteger( year ) && year >= 1900 && year <= 2100
+    && typeof seasonOrder[ season ] === 'number';
+}
+
+// フォームの入力を1件分のデータにまとめる
+function readAnime( body ) {
+  return {
+    title: (body.title || '').trim(),
+    studio: body.studio || '',
+    genre: body.genre || '',
+    year: Number( body.year ),
+    season: body.season || '',
+    services: body.services || ''
+  };
+}
+
+const animeNotFound = 'そのアニメは見つかりません';
+const animeBadInput =
+  'アニメの名前、放送年、放送の期を正しく入力してください';
+
 app.get("/anime", (req, res) => {
   res.render('anime', { data: anime });
 });
 
-// 新規登録フォームの表示  ※ /anime/:number より先に書くこと
 app.get("/anime/create", (req, res) => {
   res.redirect('/public/anime_new.html');
 });
 
-// 新規登録の処理
 app.post("/anime", (req, res) => {
-  const title = req.body.title.trim();
-  const year = Number( req.body.year );
-  if( title === '' || Number.isNaN( year ) ) {
-    res.status(400).send('アニメの名前と放送年を正しく入力してください');
-    return;
+  const input = readAnime( req.body );
+  if( !isValidAnime( input.title, input.year, input.season ) ) {
+    return res.status(400).send( animeBadInput );
   }
-  // 登録済みのidの最大値 + 1 を新しいidとする(削除してもidが重複しない)
-  let maxId = 0;
-  for( const row of anime ) {
-    if( row.id > maxId ) maxId = row.id;
-  }
-  anime.push( {
-    id: maxId + 1,
-    title: title,
-    studio: req.body.studio,
-    genre: req.body.genre,
-    year: year,
-    season: req.body.season,
-    services: req.body.services
-  } );
+  input.id = nextId( anime );
+  anime.push( input );
+  sortAnime();
   res.redirect('/anime');
 });
 
-// 詳細表示
-app.get("/anime/:number", (req, res) => {
-  const number = Number( req.params.number );
-  if( !Number.isInteger( number ) || number < 0 || number >= anime.length ) {
-    res.status(404).send('そのアニメは見つかりません');
-    return;
-  }
-  const data = anime[ number ];
-  // 対応表に、この名前の画像があれば、そのファイル名を使う(なければ空)
+app.get("/anime/:id", (req, res) => {
+  const i = findAnimeIndex( Number( req.params.id ) );
+  if( i === -1 ) return res.status(404).send( animeNotFound );
+  const data = anime[i];
   let image = '';
   if( typeof animeImages[ data.title ] === 'string' ) {
     image = animeImages[ data.title ];
   }
-  res.render('anime_detail', { id: number, data: data, image: image });
+  res.render('anime_detail', { data: data, image: image });
 });
 
-// 削除
-app.get("/anime/delete/:number", (req, res) => {
-  const number = Number( req.params.number );
-  if( !Number.isInteger( number ) || number < 0 || number >= anime.length ) {
-    res.status(404).send('そのアニメは見つかりません');
-    return;
-  }
-  anime.splice( number, 1 );
+app.get("/anime/delete/:id", (req, res) => {
+  const i = findAnimeIndex( Number( req.params.id ) );
+  if( i === -1 ) return res.status(404).send( animeNotFound );
+  anime.splice( i, 1 );
   res.redirect('/anime');
 });
 
-// 編集フォームの表示
-app.get("/anime/edit/:number", (req, res) => {
-  const number = Number( req.params.number );
-  if( !Number.isInteger( number ) || number < 0 || number >= anime.length ) {
-    res.status(404).send('そのアニメは見つかりません');
-    return;
-  }
-  res.render('anime_edit', { id: number, data: anime[ number ] });
+app.get("/anime/edit/:id", (req, res) => {
+  const i = findAnimeIndex( Number( req.params.id ) );
+  if( i === -1 ) return res.status(404).send( animeNotFound );
+  res.render('anime_edit', { data: anime[i] });
 });
 
-// 更新の処理
-app.post("/anime/update/:number", (req, res) => {
-  const number = Number( req.params.number );
-  if( !Number.isInteger( number ) || number < 0 || number >= anime.length ) {
-    res.status(404).send('そのアニメは見つかりません');
-    return;
+app.post("/anime/update/:id", (req, res) => {
+  const i = findAnimeIndex( Number( req.params.id ) );
+  if( i === -1 ) return res.status(404).send( animeNotFound );
+  const input = readAnime( req.body );
+  if( !isValidAnime( input.title, input.year, input.season ) ) {
+    return res.status(400).send( animeBadInput );
   }
-  const title = req.body.title.trim();
-  const year = Number( req.body.year );
-  if( title === '' || Number.isNaN( year ) ) {
-    res.status(400).send('アニメの名前と放送年を正しく入力してください');
-    return;
-  }
-  anime[ number ].title = title;
-  anime[ number ].studio = req.body.studio;
-  anime[ number ].genre = req.body.genre;
-  anime[ number ].year = year;
-  anime[ number ].season = req.body.season;
-  anime[ number ].services = req.body.services;
+  input.id = anime[i].id;
+  anime[i] = input;
+  sortAnime();
   res.redirect('/anime');
 });
 
-app.listen(8080, () => console.log("Example app listening on port 8080!"));
+app.listen(8080, () =>
+  console.log("Example app listening on port 8080!"));

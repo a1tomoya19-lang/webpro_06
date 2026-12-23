@@ -1,25 +1,30 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <title>アニメ一覧</title>
   <link rel="stylesheet" href="/public/style.css">
 </head>
 <body>
   <h2>アニメ一覧</h2>
   <table>
-    <tr><th>ID</th><th>アニメの名前</th><th>制作会社</th><th>ジャンル</th><th>放送時期</th></tr>
-    <% let number = 0 %>
-    <% for( let row of data ) { %>
-      <tr>
-        <td><%= row.id %></td>
-        <td><a href="/anime/<%= number %>"><%= row.title %></a></td>
-        <td><%= row.studio %></td>
-        <td><%= row.genre %></td>
-        <td><%= row.year %>年<%= row.season %></td>
-      </tr>
-      <% number += 1 %>
-    <% } %>
+    <tr>
+      <th>ID</th>
+      <th>アニメの名前</th>
+      <th>制作会社</th>
+      <th>ジャンル</th>
+      <th>放送時期</th>
+    </tr>
+<% for( let row of data ) { %>
+    <tr>
+      <td><%= row.id %></td>
+      <td><a href="/anime/<%= row.id %>">
+          <%= row.title %></a></td>
+      <td><%= row.studio %></td>
+      <td><%= row.genre %></td>
+      <td><%= row.year %>年<%= row.season %></td>
+    </tr>
+<% } %>
   </table>
   <p><a href="/anime/create">アニメを追加する</a></p>
 </body>

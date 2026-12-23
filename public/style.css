@@ -1,40 +1,37 @@
 body {
   font-family: sans-serif;
   line-height: 1.6;
-  margin: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+  text-align: center;
 }
-
 table {
   border-collapse: collapse;
-  margin: 12px 0;
+  margin: 12px auto;
 }
-
 th, td {
   border: 1px solid #999;
   padding: 8px 16px;
   text-align: left;
 }
-
 th {
   background: #e8eef7;
 }
-
 table.detail td:first-child {
   background: #f3f5f8;
   font-weight: bold;
 }
-
 img {
+  display: block;
+  margin: 12px auto;
   border: 1px solid #ccc;
 }
-
 .noimage {
   width: 240px;
   height: 135px;
+  line-height: 135px;
+  margin: 0 auto;
   border: 2px dashed #999;
-  color: #999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
+  text-align: center;
 }
